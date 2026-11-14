@@ -10,7 +10,7 @@ const isLocation = (location) => Number.isFinite(location?.latitude) && Number.i
  * integration show the actual origin; it is never inferred from the destination.
  * Distance is the straight route through Earth's center, in kilometers.
  */
-export default function ResultPanel({ result = null }) {
+export default function ResultPanel({ result = null, view, onNavigate, navigating }) {
   const id = useId()
   const [copyState, setCopyState] = useState('')
   const destination = result?.destination
@@ -39,6 +39,11 @@ export default function ResultPanel({ result = null }) {
         <div className="route-stop destination-stop"><dt>ANTIPODAL DESTINATION</dt><dd>{ready ? <><strong>{identifyRegion(destination)}</strong><span className="destination-coordinates mono">{coordinateText}</span></> : <><strong className="empty-coordinates">— &nbsp; / &nbsp; —</strong><span className="empty-value">Revealed when your journey is complete</span></>}</dd></div>
       </dl>
       <div className="distance-readout"><span className="micro-label">TOTAL TRAVEL DISTANCE</span><p>{ready ? result.distanceKm.toLocaleString('en-US', { maximumFractionDigits: 1 }) : '—'} <span>km</span></p><span className="field-hint">Straight through Earth’s center</span></div>
+      {ready && onNavigate && (
+        <button className="primary-button" type="button" disabled={navigating} onClick={onNavigate}>
+          {view === 'destination' ? '← Back to Origin' : 'View Destination →'}
+        </button>
+      )}
       <button className="secondary-button" type="button" disabled={!ready} onClick={copyCoordinates}><span aria-hidden="true">⧉</span> Copy destination coordinates</button>
       <p className="copy-feedback" role="status">{copyState}</p>
       <div className="mission-note"><span aria-hidden="true">↔</span><p>An antipode is the point on Earth exactly opposite your starting location.</p></div>
