@@ -1,21 +1,47 @@
+import { useEffect, useId, useState } from 'react'
+
+const isLocation = (location) => Number.isFinite(location?.latitude) && Number.isFinite(location?.longitude)
+const coordinates = (location) => `${location.latitude.toFixed(4)}°, ${location.longitude.toFixed(4)}°`
+
 /**
- * Owner: feature/ui.
- * result: null | { destination: { latitude, longitude, label? }, distanceKm }.
- * distanceKm will represent the straight-through center route, not surface distance.
- * @param {{result?: object|null}} props
+ * result: null | { destination: { latitude, longitude, label? }, distanceKm,
+ *   startLocation?: { latitude, longitude, label? } }.
+ * Existing required fields and props are unchanged. Optional startLocation lets
+ * integration show the actual origin; it is never inferred from the destination.
+ * Distance is the straight route through Earth's center, in kilometers.
  */
 export default function ResultPanel({ result = null }) {
+  const id = useId()
+  const [copyState, setCopyState] = useState('')
+  const destination = result?.destination
+  const ready = isLocation(destination) && Number.isFinite(result?.distanceKm) && result.distanceKm >= 0
+  const coordinateText = ready ? coordinates(destination) : ''
+  useEffect(() => { setCopyState('') }, [coordinateText])
+
+  async function copyCoordinates() {
+    try {
+      if (!navigator.clipboard?.writeText) throw new Error('Clipboard unavailable')
+      await navigator.clipboard.writeText(`${destination.latitude.toFixed(4)}, ${destination.longitude.toFixed(4)}`)
+      setCopyState('Coordinates copied.')
+    } catch {
+      setCopyState('Copy unavailable. Select the coordinates above to copy manually.')
+    }
+  }
+
   return (
-    <section className="panel" aria-labelledby="result-title" aria-live="polite">
-      <h2 id="result-title">03 · The other side</h2>
-      {result ? (
-        <dl>
-          <dt>Destination</dt>
-          <dd>{result.destination.label ?? `${result.destination.latitude}°, ${result.destination.longitude}°`}</dd>
-          <dt>Travel distance</dt>
-          <dd>{result.distanceKm} km</dd>
-        </dl>
-      ) : <p>Your destination and travel distance will appear after digging.</p>}
+    <section className="panel result-panel" aria-labelledby={`${id}-title`}>
+      <div className="panel-kicker"><span className={`status-dot ${ready ? '' : 'standby'}`} /> MISSION TELEMETRY <span className="panel-index">02</span></div>
+      <h2 id={`${id}-title`}>The other side.</h2>
+      <p className="panel-intro">One planet. Two points. A connection through the center.</p>
+      <div className={`mission-state ${ready ? 'is-complete' : ''}`}><span className="status-dot" />{ready ? 'Journey complete' : 'Awaiting exploration'}</div>
+      <dl className="mission-route">
+        <div className="route-stop"><dt>POINT OF ORIGIN</dt><dd>{isLocation(result?.startLocation) ? <><strong>{result.startLocation.label ?? 'Starting location'}</strong><span className="mono">{coordinates(result.startLocation)}</span></> : <span className="empty-value">{ready ? 'Origin not provided' : 'Choose your starting point'}</span>}</dd></div>
+        <div className="route-stop destination-stop"><dt>ANTIPODAL DESTINATION</dt><dd>{ready ? <><strong>{destination.label ?? 'Your antipode'}</strong><span className="destination-coordinates mono">{coordinateText}</span></> : <><strong className="empty-coordinates">— &nbsp; / &nbsp; —</strong><span className="empty-value">Revealed when your journey is complete</span></>}</dd></div>
+      </dl>
+      <div className="distance-readout"><span className="micro-label">TOTAL TRAVEL DISTANCE</span><p>{ready ? result.distanceKm.toLocaleString('en-US', { maximumFractionDigits: 1 }) : '—'} <span>km</span></p><span className="field-hint">Straight through Earth’s center</span></div>
+      <button className="secondary-button" type="button" disabled={!ready} onClick={copyCoordinates}><span aria-hidden="true">⧉</span> Copy destination coordinates</button>
+      <p className="copy-feedback" role="status">{copyState}</p>
+      <div className="mission-note"><span aria-hidden="true">↔</span><p>An antipode is the point on Earth exactly opposite your starting location.</p></div>
     </section>
   )
 }
