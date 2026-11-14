@@ -3,7 +3,7 @@ import Globe from 'react-globe.gl'
 const DESKTOP_GLOBE_OFFSET = [0, -60]
 const MOBILE_GLOBE_OFFSET = [0, 0]
 
-export default function GlobeView({ start, end, onStartChange }) {
+export default function GlobeView({ start, end, onStartChange, flight, onArrive, onReady }) {
   const containerRef = useRef(null)
   const globeRef = useRef(undefined)
   const gesture = useRef(null)
@@ -74,6 +74,34 @@ export default function GlobeView({ start, end, onStartChange }) {
     controls.maxDistance = 500
   }, [size.width, size.height])
 
+  useEffect(() => {
+    if (!flight) return
+    const globe = globeRef.current
+    const controls = globe.controls()
+    const { latitude: lat, longitude: lng } = flight.location
+    const duration = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 2000
+    gesture.current = null
+    controls.enabled = false
+    if (window.matchMedia('(max-width: 900px)').matches) {
+      containerRef.current.parentElement.querySelector('.globe-framing').scrollIntoView({ block: 'center' })
+    }
+    globe.pointOfView({ lat, lng, altitude: 1.55 }, duration)
+    let finished = false
+    const timer = window.setTimeout(() => {
+      // Settle exactly at the endpoint even if animation frames were throttled.
+      globe.pointOfView({ lat, lng, altitude: 1.55 }, 0)
+      finished = true
+      onArrive(flight)
+    }, duration)
+    return () => {
+      clearTimeout(timer)
+      if (!finished) globe.pointOfView(globe.pointOfView(), 0)
+      controls.enabled = true
+    }
+  }, [flight, onArrive])
+
+  useEffect(() => () => onReady?.(false), [onReady])
+
   function trackMovement(event) {
     const active = gesture.current
     if (active?.id === event.pointerId &&
@@ -101,6 +129,7 @@ export default function GlobeView({ start, end, onStartChange }) {
   const handleGlobeReady = () => {
     const globe = globeRef.current
     if (!globe) return
+    onReady?.(true)
     globe.renderer().setClearColor(0x000000, 0)
     if (startPoint) {
       globe.pointOfView({ lat: startPoint.lat, lng: startPoint.lng, altitude: 1.55 }, 0)
@@ -112,7 +141,7 @@ export default function GlobeView({ start, end, onStartChange }) {
       ref={containerRef}
       className="globe-view"
       onPointerDownCapture={event => {
-        if (!event.isPrimary || event.button !== 0) {
+        if (flight || !event.isPrimary || event.button !== 0) {
           gesture.current = null
           return
         }

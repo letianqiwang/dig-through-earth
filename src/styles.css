@@ -81,6 +81,7 @@ input[aria-invalid='true'] { border-color: #ec9e92; }
 .distance-readout { border-top: 1px solid var(--border); padding: 18px 0; }
 .distance-readout > p { font-family: 'Space Grotesk', sans-serif; font-size: 36px; letter-spacing: -1.5px; line-height: 1.2; margin: 8px 0 4px; font-variant-numeric: tabular-nums; }
 .distance-readout > p > span { font-family: 'DM Sans', sans-serif; font-size: 12px; color: var(--muted); letter-spacing: 0; }
+.result-panel > .primary-button + .secondary-button { margin-top: 12px; }
 .secondary-button { display: flex; justify-content: center; align-items: center; gap: 8px; min-height: 40px; width: 100%; border: 1px solid #ffffff1a; border-radius: 8px; background: #ffffff04; color: #d6e1ee; font-size: 10px; padding: 10px 8px; }
 .secondary-button:hover:not(:disabled) { background: #ffffff0b; border-color: #8edced66; }
 .copy-feedback { min-height: 16px; font-size: 10px; color: var(--accent); margin: 8px 0; }
