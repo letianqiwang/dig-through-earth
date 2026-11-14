@@ -20,12 +20,15 @@ export default function EarthGlobe({ startLocation, destination, onStartChange, 
   return (
     <section className="panel globe-panel" aria-labelledby="globe-title">
       <h2 id="globe-title">Explore Earth</h2>
-      <div className="globe-framing" aria-hidden="true" />
+      <div className="globe-framing">
+        <div className="globe-instructions">
+          <p>Drag to rotate · Scroll or pinch to zoom · Tap to select</p>
+          <p>Green: origin · Red: antipode</p>
+        </div>
+      </div>
       <GlobeBoundary>
         <GlobeView start={startLocation} end={destination} onStartChange={onStartChange} flight={flight} onArrive={onArrive} onReady={onReady} />
       </GlobeBoundary>
-      <p>Drag to rotate · Scroll or pinch to zoom · Tap to select</p>
-      <p>Green: origin · Red: antipode</p>
     </section>
   )
 }

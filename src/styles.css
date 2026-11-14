@@ -92,7 +92,7 @@ input[aria-invalid='true'] { border-color: #ec9e92; }
 .globe-panel { grid-column: 2; grid-row: 1; align-self: stretch; position: relative; padding: 20px 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; backdrop-filter: none; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; }
 .globe-panel h2 { font-size: clamp(26px, 3vw, 46px); font-weight: 400; letter-spacing: -1.8px; margin: 0 0 16px; }
 .globe-panel canvas { display: block; width: 100%; max-width: 100%; border-radius: 0; }
-.globe-panel > p { color: var(--muted); font-size: 11px; }
+.globe-instructions p { color: var(--muted); font-size: 11px; }
 /* The old emoji is a legacy placeholder, never a substitute for a 3D Earth. */
 .globe-placeholder { display: none; }
 /* Existing simulation markup is styled without changing its lifecycle or logic. */
@@ -168,9 +168,20 @@ progress::-moz-progress-bar { background: var(--accent); }
   padding: 0;
   pointer-events: none;
 }
-.globe-panel #globe-title, .globe-panel > p { z-index: 1; text-shadow: 0 1px 5px #000, 0 0 10px #000; }
+.globe-panel #globe-title, .globe-instructions p { z-index: 1; text-shadow: 0 1px 5px #000, 0 0 10px #000; }
 .globe-panel #globe-title { margin: 0 0 2px; }
-.globe-panel > p { margin: 3px 0; }
+/* Reserve the original caption footprint so the scene and panels keep their dimensions. */
+.globe-panel::after { content: ''; height: 45px; flex: none; }
+.globe-instructions {
+  position: absolute;
+  inset-inline: 0;
+  z-index: 1;
+  /* Scene midpoint, existing camera offset, projected default surface radius, then clearance. */
+  top: calc(50% - 60px + min(32.76svh, 309.4px) + 20px);
+  display: grid;
+  gap: 6px;
+}
+.globe-instructions p { margin: 0; }
 .globe-framing { width: 100%; height: min(72svh, 680px); }
 .globe-view {
   position: absolute;
@@ -183,7 +194,8 @@ progress::-moz-progress-bar { background: var(--accent); }
 .controls > .panel { position: relative; z-index: 1; }
 @media (max-width: 900px) {
   .workspace { padding-top: 16px; grid-template-rows: auto auto auto; }
-  .globe-framing { height: min(calc(100vw - 48px), 55svh, 480px); }
+  .globe-instructions { top: calc(95.5% + 20px); }
+  .globe-framing { position: relative; height: min(calc(100vw - 48px), 55svh, 480px); }
   /* Leave the spaces around the stacked forms available for page scrolling. */
   .controls::before { content: ''; grid-column: 1 / -1; grid-row: 2 / -1; align-self: stretch; position: relative; }
 }
