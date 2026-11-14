@@ -4,3 +4,5 @@ dist/
 *.local
 .DS_Store
 npm-debug.log*
+
+/2026-11-14/we-are-a-team-of-3/
