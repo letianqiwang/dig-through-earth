@@ -1,3 +1,4 @@
+import { formatCoordinates, identifyRegion } from '../utils/geography.js'
 import { useEffect, useId, useState } from 'react'
 
 const CITIES = [
@@ -8,6 +9,14 @@ const CITIES = [
   { label: 'Tokyo', region: 'Japan', latitude: 35.6762, longitude: 139.6503 },
   { label: 'Sydney', region: 'Australia', latitude: -33.8688, longitude: 151.2093 },
 ]
+
+// Keep the original draft for submission. Rounding is presentation-only.
+function displayDecimal(draft, limit) {
+  const number = Number(draft)
+  if (!draft.trim() || !Number.isFinite(number) || Math.abs(number) > limit) return draft
+  const formatted = number.toFixed(4)
+  return formatted === '-0.0000' ? '0.0000' : formatted
+}
 
 /**
  * value: { latitude, longitude, label? } | null, decimal degrees.
@@ -20,11 +29,13 @@ export default function LocationSelector({ value = null, onChange, disabled = fa
   const [city, setCity] = useState('Madison')
   const [latitude, setLatitude] = useState(value?.latitude?.toString() ?? '')
   const [longitude, setLongitude] = useState(value?.longitude?.toString() ?? '')
+  const [editing, setEditing] = useState(null)
   const [errors, setErrors] = useState({})
   const [message, setMessage] = useState('')
   const locked = disabled || typeof onChange !== 'function'
 
   useEffect(() => {
+    setEditing(null)
     setLatitude(value?.latitude?.toString() ?? '')
     setLongitude(value?.longitude?.toString() ?? '')
     const preset = CITIES.find((item) => item.latitude === value?.latitude && item.longitude === value?.longitude)
@@ -32,7 +43,7 @@ export default function LocationSelector({ value = null, onChange, disabled = fa
     if (value && !preset) setMode('coordinates')
     setErrors({})
     setMessage('')
-  }, [value?.latitude, value?.longitude])
+  }, [value])
 
   function submit(event) {
     event.preventDefault()
@@ -51,6 +62,7 @@ export default function LocationSelector({ value = null, onChange, disabled = fa
       if (Object.keys(nextErrors).length) { setMessage('Check your coordinates before continuing.'); return }
       next = { latitude: lat, longitude: lon, label: 'Custom coordinates' }
     }
+    setEditing(null)
     onChange(next)
     setMessage('Starting location set. Your mission is ready.')
   }
@@ -79,12 +91,12 @@ export default function LocationSelector({ value = null, onChange, disabled = fa
             <div className="coordinate-fields">
               <div className="field-group">
                 <label htmlFor={`${id}-lat`}>Latitude <span>°</span></label>
-                <input id={`${id}-lat`} type="text" inputMode="decimal" autoComplete="off" placeholder="43.0731" value={latitude} onChange={(event) => { setLatitude(event.target.value); setMessage('') }} aria-invalid={Boolean(errors.latitude)} aria-describedby={`${id}-lat-help`} />
+                <input id={`${id}-lat`} type="text" inputMode="decimal" autoComplete="off" placeholder="43.0731" value={editing === 'latitude' ? latitude : displayDecimal(latitude, 90)} onBlur={() => setEditing(null)} onChange={(event) => { setEditing('latitude'); setLatitude(event.target.value); setMessage('') }} aria-invalid={Boolean(errors.latitude)} aria-describedby={`${id}-lat-help`} />
                 <p id={`${id}-lat-help`} className={errors.latitude ? 'field-error' : 'field-hint'}>{errors.latitude ?? '−90° to 90° · N / S'}</p>
               </div>
               <div className="field-group">
                 <label htmlFor={`${id}-lon`}>Longitude <span>°</span></label>
-                <input id={`${id}-lon`} type="text" inputMode="decimal" autoComplete="off" placeholder="−89.4012" value={longitude} onChange={(event) => { setLongitude(event.target.value); setMessage('') }} aria-invalid={Boolean(errors.longitude)} aria-describedby={`${id}-lon-help`} />
+                <input id={`${id}-lon`} type="text" inputMode="decimal" autoComplete="off" placeholder="−89.4012" value={editing === 'longitude' ? longitude : displayDecimal(longitude, 180)} onBlur={() => setEditing(null)} onChange={(event) => { setEditing('longitude'); setLongitude(event.target.value); setMessage('') }} aria-invalid={Boolean(errors.longitude)} aria-describedby={`${id}-lon-help`} />
                 <p id={`${id}-lon-help`} className={errors.longitude ? 'field-error' : 'field-hint'}>{errors.longitude ?? '−180° to 180° · E / W'}</p>
               </div>
             </div>
@@ -93,7 +105,7 @@ export default function LocationSelector({ value = null, onChange, disabled = fa
         </fieldset>
         <p className="form-feedback" role="status">{disabled ? 'Location is locked during this mission.' : locked ? 'Location controls connect when mission setup is ready.' : message || 'Your journey starts with a single coordinate.'}</p>
       </form>
-      <div className="location-footer"><span className="micro-label">SELECTED ORIGIN</span><strong>{value?.label ?? (value ? 'Custom coordinates' : 'Awaiting selection')}</strong>{value && <span className="mono">{value.latitude.toFixed(4)}°, {value.longitude.toFixed(4)}°</span>}</div>
+      <div className="location-footer"><span className="micro-label">SELECTED ORIGIN</span><strong>{value?.label ?? (value ? 'Custom coordinates' : 'Awaiting selection')}</strong>{value && <><span>{identifyRegion(value)}</span><span className="mono">{formatCoordinates(value)}</span></>}</div>
     </section>
   )
 }

@@ -1,7 +1,7 @@
+import { formatCoordinates, identifyRegion } from '../utils/geography.js'
 import { useEffect, useId, useState } from 'react'
 
 const isLocation = (location) => Number.isFinite(location?.latitude) && Number.isFinite(location?.longitude)
-const coordinates = (location) => `${location.latitude.toFixed(4)}°, ${location.longitude.toFixed(4)}°`
 
 /**
  * result: null | { destination: { latitude, longitude, label? }, distanceKm,
@@ -15,13 +15,13 @@ export default function ResultPanel({ result = null }) {
   const [copyState, setCopyState] = useState('')
   const destination = result?.destination
   const ready = isLocation(destination) && Number.isFinite(result?.distanceKm) && result.distanceKm >= 0
-  const coordinateText = ready ? coordinates(destination) : ''
+  const coordinateText = ready ? formatCoordinates(destination) : ''
   useEffect(() => { setCopyState('') }, [coordinateText])
 
   async function copyCoordinates() {
     try {
       if (!navigator.clipboard?.writeText) throw new Error('Clipboard unavailable')
-      await navigator.clipboard.writeText(`${destination.latitude.toFixed(4)}, ${destination.longitude.toFixed(4)}`)
+      await navigator.clipboard.writeText(`${destination.latitude}, ${destination.longitude}`)
       setCopyState('Coordinates copied.')
     } catch {
       setCopyState('Copy unavailable. Select the coordinates above to copy manually.')
@@ -35,8 +35,8 @@ export default function ResultPanel({ result = null }) {
       <p className="panel-intro">One planet. Two points. A connection through the center.</p>
       <div className={`mission-state ${ready ? 'is-complete' : ''}`}><span className="status-dot" />{ready ? 'Journey complete' : 'Awaiting exploration'}</div>
       <dl className="mission-route">
-        <div className="route-stop"><dt>POINT OF ORIGIN</dt><dd>{isLocation(result?.startLocation) ? <><strong>{result.startLocation.label ?? 'Starting location'}</strong><span className="mono">{coordinates(result.startLocation)}</span></> : <span className="empty-value">{ready ? 'Origin not provided' : 'Choose your starting point'}</span>}</dd></div>
-        <div className="route-stop destination-stop"><dt>ANTIPODAL DESTINATION</dt><dd>{ready ? <><strong>{destination.label ?? 'Your antipode'}</strong><span className="destination-coordinates mono">{coordinateText}</span></> : <><strong className="empty-coordinates">— &nbsp; / &nbsp; —</strong><span className="empty-value">Revealed when your journey is complete</span></>}</dd></div>
+        <div className="route-stop"><dt>POINT OF ORIGIN</dt><dd>{isLocation(result?.startLocation) ? <><strong>{result.startLocation.label ?? 'Starting location'}</strong><span>{identifyRegion(result.startLocation)}</span><span className="mono">{formatCoordinates(result.startLocation)}</span></> : <span className="empty-value">{ready ? 'Origin not provided' : 'Choose your starting point'}</span>}</dd></div>
+        <div className="route-stop destination-stop"><dt>ANTIPODAL DESTINATION</dt><dd>{ready ? <><strong>{identifyRegion(destination)}</strong><span className="destination-coordinates mono">{coordinateText}</span></> : <><strong className="empty-coordinates">— &nbsp; / &nbsp; —</strong><span className="empty-value">Revealed when your journey is complete</span></>}</dd></div>
       </dl>
       <div className="distance-readout"><span className="micro-label">TOTAL TRAVEL DISTANCE</span><p>{ready ? result.distanceKm.toLocaleString('en-US', { maximumFractionDigits: 1 }) : '—'} <span>km</span></p><span className="field-hint">Straight through Earth’s center</span></div>
       <button className="secondary-button" type="button" disabled={!ready} onClick={copyCoordinates}><span aria-hidden="true">⧉</span> Copy destination coordinates</button>
