@@ -1,18 +1,31 @@
-/**
- * Owner: feature/globe. Coordinates are { latitude, longitude } in degrees.
- * @param {{startLocation?: object|null, destination?: object|null}} props
- * Future Three.js renderer must clean up its animation loop and GPU resources.
- */
-export default function EarthGlobe({ startLocation = null, destination = null }) {
+import { Component } from 'react'
+import GlobeView from '../GlobeView.jsx'
+
+class GlobeBoundary extends Component {
+  state = { failed: false }
+
+  static getDerivedStateFromError() {
+    return { failed: true }
+  }
+
+  render() {
+    if (this.state.failed) {
+      return <p role="alert">The 3D globe could not load. Choose a city or enter coordinates to explore.</p>
+    }
+    return this.props.children
+  }
+}
+
+export default function EarthGlobe({ startLocation, destination, onStartChange }) {
   return (
     <section className="panel globe-panel" aria-labelledby="globe-title">
       <h2 id="globe-title">Explore Earth</h2>
-      <div className="globe-placeholder" aria-hidden="true">🌎</div>
-      <p>3D globe placeholder</p>
-      <p className="muted">
-        {startLocation ? 'Starting location selected.' : 'No starting location selected.'}{' '}
-        {destination ? 'Destination available.' : 'Destination pending.'}
-      </p>
+      <div className="globe-framing" aria-hidden="true" />
+      <GlobeBoundary>
+        <GlobeView start={startLocation} end={destination} onStartChange={onStartChange} />
+      </GlobeBoundary>
+      <p>Drag to rotate · Scroll or pinch to zoom · Tap to select</p>
+      <p>Green: origin · Red: antipode</p>
     </section>
   )
 }

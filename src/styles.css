@@ -155,3 +155,38 @@ progress::-moz-progress-bar { background: var(--accent); }
   .controls > .panel:not(.location-panel):not(.result-panel) > [role='status'] { text-align: left; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; scroll-behavior: auto !important; } button:hover:not(:disabled) { transform: none; } }
+
+
+.app-shell { padding-bottom: 0; }
+.app-shell > header { margin-bottom: 0; }
+.workspace { position: relative; isolation: isolate; padding: 30px 0 28px; }
+.workspace > .globe-panel {
+  grid-column: 1 / -1;
+  position: static;
+  justify-content: flex-start;
+  padding: 0;
+  pointer-events: none;
+}
+.globe-panel #globe-title, .globe-panel > p { z-index: 1; text-shadow: 0 1px 5px #000, 0 0 10px #000; }
+.globe-panel #globe-title { margin: 0 0 2px; }
+.globe-panel > p { margin: 3px 0; }
+.globe-framing { width: 100%; height: min(72svh, 680px); }
+.globe-view {
+  position: absolute;
+  inset: 0 calc((100% - 100vw) / 2);
+  pointer-events: auto;
+  touch-action: none;
+  cursor: grab;
+}
+.globe-view:active { cursor: grabbing; }
+.controls > .panel { position: relative; z-index: 1; }
+@media (max-width: 900px) {
+  .workspace { padding-top: 16px; grid-template-rows: auto auto auto; }
+  .globe-framing { height: min(calc(100vw - 48px), 55svh, 480px); }
+  /* Leave the spaces around the stacked forms available for page scrolling. */
+  .controls::before { content: ''; grid-column: 1 / -1; grid-row: 2 / -1; align-self: stretch; position: relative; }
+}
+@media (max-width: 560px) {
+  .workspace { grid-template-rows: auto auto auto auto; }
+  .globe-framing { height: min(calc(100vw - 32px), 55svh, 480px); }
+}
