@@ -20,7 +20,7 @@ const formatKm = (distance) => distance.toLocaleString('en-US', { maximumFractio
  * while status is digging starts a new run. Set status to idle then digging to
  * replay a controlled run. 'complete' displays the endpoint without emitting.
  */
-export default function DigSimulator({ startLocation = null, status = 'idle', onComplete }) {
+export default function DigSimulator({ startLocation = null, status = 'idle', onStart, onComplete }) {
   const latitude = startLocation?.latitude
   const longitude = startLocation?.longitude
   let destination = null
@@ -86,6 +86,11 @@ export default function DigSimulator({ startLocation = null, status = 'idle', on
 
   function startDigging() {
     if (!valid || status !== 'idle' || running.current) return
+    if (onStart) {
+      running.current = true
+      onStart()
+      return
+    }
     // Lock synchronously so even two clicks in one render cannot create runs.
     running.current = true
     setRequest({ locationKey, id: ++nextRunId.current })
