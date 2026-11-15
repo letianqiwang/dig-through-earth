@@ -214,3 +214,26 @@ progress::-moz-progress-bar { background: var(--accent); }
 @media (prefers-reduced-motion: reduce) {
   .interior-marker { visibility: hidden; }
 }
+
+@media (max-width: 600px) {
+  .workspace { grid-template-columns: minmax(0, 1fr); grid-template-rows: repeat(4, auto); }
+  .result-panel { grid-column: 1; grid-row: 4; }
+
+  .controls > .panel[aria-labelledby="dig-title"]:not(.result-panel) {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+  #dig-title ~ [role="status"] { text-align: center; }
+  #dig-title ~ dl {
+    order: 1;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 2px 16px;
+    margin: 0;
+  }
+  #dig-title ~ dl > :is(dt, dd) { grid-row: auto; padding: 3px 0; }
+  #dig-title ~ dl > dt { grid-column: 1; text-align: left; }
+  #dig-title ~ dl > dd { grid-column: 2; text-align: right; }
+  #dig-title ~ button { order: 2; }
+}
