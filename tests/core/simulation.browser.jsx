@@ -38,6 +38,30 @@ let completed
 let results
 const props = () => ({ startLocation: location, status: 'digging', onComplete: (result) => { completed++; results.push(result) } })
 
+await check('cross-section follows the journey and resets with a new origin', async () => {
+  completed = 0; results = []
+  await mount(props())
+  let centerEntries = 0
+  let wasCenter = false
+  for (const [time, position, layer] of [
+    [0, -100, 'Crust'], [1500, -75, 'Mantle'], [3000, -50, 'Outer Core'],
+    [6000, 0, 'Inner Core'], [6600, 10, 'Inner Core'], [9000, 50, 'Outer Core'],
+    [10500, 75, 'Mantle'], [12000, 100, 'Crust'],
+  ]) {
+    await frame(time)
+    const x = fixture.querySelector('.interior-marker').transform.baseVal.getItem(0).matrix.e
+    assert(Math.abs(x - position) < 0.001, 'marker at ' + time)
+    assert(fixture.querySelectorAll('dd')[1].textContent === layer, 'layer at ' + time)
+    const center = fixture.textContent.includes("EARTH'S CENTER REACHED")
+    if (center && !wasCenter) centerEntries++
+    wasCenter = center
+    if (time === 6000) assert(center, 'midpoint announcement')
+  }
+  assert(centerEntries === 1 && completed === 1 && fixture.textContent.includes('YOU MADE IT!'), 'milestones')
+  await mount({ ...props(), status: 'idle', startLocation: { latitude: 0, longitude: 0 } })
+  assert(fixture.querySelector('.interior-marker').transform.baseVal.getItem(0).matrix.e === -100, 'marker reset')
+  assert(!fixture.textContent.includes('YOU MADE IT!'), 'completion reset')
+})
 await check('progress, outbound layers, exact completion, callback once', async () => {
   completed = 0; results = []
   await mount(props())

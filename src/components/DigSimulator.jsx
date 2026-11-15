@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { calculateAntipode } from '../utils/antipode.js'
-import { EARTH_DIAMETER_KM, getJourneyState } from '../utils/earthLayers.js'
+import { EARTH_DIAMETER_KM, EARTH_RADIUS_KM, earthLayers, getJourneyState } from '../utils/earthLayers.js'
 
 const DURATION_MS = 12_000
 const formatKm = (distance) => distance.toLocaleString('en-US', { maximumFractionDigits: 0 })
@@ -98,9 +98,25 @@ export default function DigSimulator({ startLocation = null, status = 'idle', on
 
   const journey = getJourneyState(distanceKm)
   const progress = distanceKm / EARTH_DIAMETER_KM * 100
+  // Distance increases monotonically, so this interval is entered once per run.
+  const atCenter = phase === 'digging' && distanceKm >= EARTH_RADIUS_KM &&
+    distanceKm < EARTH_RADIUS_KM + EARTH_DIAMETER_KM * 1500 / DURATION_MS
   return (
     <section className="panel" aria-labelledby="dig-title">
       <h2 id="dig-title">02 · Through the layers</h2>
+      <figure className="interior-section">
+        <svg viewBox="-110 -106 220 212" aria-hidden="true">
+          {earthLayers.map(layer => (
+            <circle key={layer.id} r={100 * (1 - layer.startDepthKm / EARTH_RADIUS_KM)} fill={layer.color} />
+          ))}
+          <path d="M -100 0 H 100" stroke="#302c31" strokeWidth="2" />
+          <g className="interior-marker" transform={`translate(${2 * progress - 100} 0)`}>
+            <circle r="9" fill="#d8fcff" opacity=".35" />
+            <circle r="5" fill="#fff" stroke="#205863" strokeWidth="2" />
+          </g>
+        </svg>
+        <figcaption>Simplified Earth cross-section</figcaption>
+      </figure>
       {error ? <p role="alert">{error}</p> : !valid && <p>Choose a starting location to begin.</p>}
       <label htmlFor="dig-progress">Digging progress: {Math.floor(progress)}%</label>
       <progress id="dig-progress" max="100" value={progress} style={{ width: '100%' }} />
@@ -111,7 +127,8 @@ export default function DigSimulator({ startLocation = null, status = 'idle', on
         <dt>Distance remaining</dt><dd>{formatKm(journey.distanceRemainingKm)} km</dd>
       </dl>
       <p className="muted" role="status">
-        {phase === 'complete' ? 'Journey complete.' : phase === 'digging' ? 'Digging through Earth…' : 'Ready when you are.'}
+        {phase === 'complete' ? <><strong>YOU MADE IT!</strong><br />The journey is complete.</> :
+          atCenter ? <><strong>EARTH'S CENTER REACHED</strong><br />6,371 km beneath the surface</> : phase === 'digging' ? 'Digging through Earth…' : 'Ready when you are.'}
       </p>
       <button type="button" disabled={!valid || phase === 'digging' || status !== 'idle'} onClick={startDigging}>
         {phase === 'digging' ? 'Digging…' : phase === 'complete' ? 'Dig again' : 'Start digging'}
