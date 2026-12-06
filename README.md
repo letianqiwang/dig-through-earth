@@ -32,9 +32,17 @@ npm run build
 npm run preview
 ```
 
-## Team collaboration
+## Team Contributions
 
-Built collaboratively by a three-person MadHacks team. Letianqi Wang contributed to geographic-coordinate and antipode calculation logic, UI/UX design discussions, and final integration of the web application.
+Dig Through Earth was developed collaboratively by a three-member team during MadHacks 2026.
+
+| Team Member | Primary Contributions |
+| --- | --- |
+| **Letianqi Wang** | Geographic coordinate processing, antipode calculation logic, and contributions to UI/UX design. |
+| **Yuchen Liu** | Interactive 3D Earth modeling and visualization. |
+| **Sharon Zhang** | UI/UX design. |
+
+The team collaborated to develop and refine the final web application.
 
 ## Notes
 
